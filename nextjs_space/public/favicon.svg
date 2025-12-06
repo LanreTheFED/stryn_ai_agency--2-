@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <rect width="256" height="256" fill="#000000"/>
+  <defs>
+    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FF0000;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FFD700;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <path d="M 128 40 Q 180 40 180 80 Q 180 100 160 110 L 140 120 Q 120 130 120 150 Q 120 170 140 170 L 180 170 L 180 190 L 140 190 Q 90 190 90 150 Q 90 130 110 120 L 130 110 Q 150 100 150 80 Q 150 60 128 60 L 80 60 L 80 40 Z" fill="url(#grad1)"/>
+  <circle cx="100" cy="50" r="2" fill="#FF0000" opacity="0.6"/>
+  <circle cx="160" cy="70" r="2" fill="#FFD700" opacity="0.6"/>
+  <circle cx="110" cy="140" r="2" fill="#FF0000" opacity="0.6"/>
+  <circle cx="150" cy="180" r="2" fill="#FFD700" opacity="0.6"/>
+  <line x1="100" y1="50" x2="128" y2="50" stroke="#FF0000" stroke-width="0.5" opacity="0.3"/>
+  <line x1="160" y1="70" x2="170" y2="80" stroke="#FFD700" stroke-width="0.5" opacity="0.3"/>
+  <line x1="110" y1="140" x2="120" y2="150" stroke="#FF0000" stroke-width="0.5" opacity="0.3"/>
+  <line x1="150" y1="180" x2="140" y2="180" stroke="#FFD700" stroke-width="0.5" opacity="0.3"/>
+  <path d="M 95 55 L 98 58 M 155 75 L 158 78 M 115 145 L 118 148" stroke="#FF0000" stroke-width="0.5" opacity="0.4" fill="none"/>
+</svg>

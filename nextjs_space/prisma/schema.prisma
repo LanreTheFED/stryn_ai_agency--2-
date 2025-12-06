@@ -1,0 +1,195 @@
+
+generator client {
+    provider = "prisma-client-js"
+    binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+    output = "/home/ubuntu/stryn_ai_agency/nextjs_space/node_modules/.prisma/client"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  password      String?
+  emailVerified DateTime?
+  image         String?
+  businessType  String?
+  companyName   String?
+  role          String    @default("USER")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts            Account[]
+  sessions            Session[]
+  consultationRequests ConsultationRequest[]
+  chatMessages        ChatMessage[]
+  supportTickets      SupportTicket[]
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model ConsultationRequest {
+  id              String   @id @default(cuid())
+  userId          String?
+  name            String
+  email           String
+  phone           String?
+  businessType    String
+  companyName     String?
+  teamSize        String
+  monthlyRevenue  String
+  currentChallenges String @db.Text
+  automationGoals String @db.Text
+  preferredTime   String?
+  message         String? @db.Text
+  status          String   @default("PENDING")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user User? @relation(fields: [userId], references: [id])
+}
+
+model ChatMessage {
+  id          String   @id @default(cuid())
+  userId      String
+  sessionId   String
+  role        String   // "user" | "assistant" | "system"
+  content     String   @db.Text
+  messageType String   @default("text") // "text" | "image" | "file"
+  chatType    String   @default("support") // "support" | "ai_bot" | "agent"
+  metadata    Json?    // For storing additional message data
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SupportTicket {
+  id          String   @id @default(cuid())
+  userId      String
+  subject     String
+  description String   @db.Text
+  status      String   @default("OPEN") // "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED"
+  priority    String   @default("MEDIUM") // "LOW" | "MEDIUM" | "HIGH" | "URGENT"
+  category    String   @default("GENERAL") // "GENERAL" | "TECHNICAL" | "BILLING" | "FEATURE"
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ContactForm {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String?
+  message   String   @db.Text
+  phone     String?
+  company   String?
+  formType  String   @default("CONTACT") // "CONTACT" | "DEMO" | "SUPPORT"
+  status    String   @default("NEW")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model LeadMetrics {
+  id             String   @id @default(cuid())
+  userId         String
+  date           DateTime @db.Date
+  newLeads       Int      @default(0)
+  qualifiedLeads Int      @default(0)
+  convertedLeads Int      @default(0)
+  conversionRate Float    @default(0.0)
+  leadSources    Json?    // {"website": 10, "social": 5, "referral": 3}
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([userId, date])
+}
+
+model InteractionMetrics {
+  id               String   @id @default(cuid())
+  userId           String
+  date             DateTime @db.Date
+  totalMessages    Int      @default(0)
+  avgResponseTime  Float    @default(0.0) // in minutes
+  engagementScore  Float    @default(0.0)
+  satisfactionRate Float    @default(0.0)
+  conversationVolume Int    @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([userId, date])
+}
+
+model SalesPipelineMetrics {
+  id           String   @id @default(cuid())
+  userId       String
+  date         DateTime @db.Date
+  prospectStage Int     @default(0)
+  qualifiedStage Int    @default(0)
+  proposalStage Int     @default(0)
+  negotiationStage Int  @default(0)
+  closedWonStage Int    @default(0)
+  closedLostStage Int   @default(0)
+  totalDealValue Float  @default(0.0)
+  avgDealSize    Float  @default(0.0)
+  winRate        Float  @default(0.0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([userId, date])
+}
+
+model AIAgentMetrics {
+  id                 String   @id @default(cuid())
+  userId             String
+  date               DateTime @db.Date
+  automationSuccessRate Float @default(0.0)
+  tasksCompleted     Int      @default(0)
+  timeSaved          Float    @default(0.0) // in hours
+  errorRate          Float    @default(0.0)
+  userSatisfaction   Float    @default(0.0)
+  costSavings        Float    @default(0.0) // in naira
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([userId, date])
+}
